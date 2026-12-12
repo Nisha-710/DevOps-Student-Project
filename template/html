@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5fa;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #ccc;
+        }
+
+        h1 {
+            text-align: center;
+            color: #243b64;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input, button {
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #243b64;
+            color: white;
+        }
+
+        #message {
+            color: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h1>Student Management System</h1>
+
+    <h3>Add New Student</h3>
+
+    <form id="studentForm">
+        <input id="name" placeholder="Enter student name" required>
+        <input id="course" placeholder="Enter course" required>
+        <button type="submit">Add Student</button>
+    </form>
+
+    <p id="message"></p>
+
+    <h3>Student Details</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Course</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+    </table>
+</div>
+
+<script>
+async function loadStudents() {
+    const response = await fetch('/students');
+    const students = await response.json();
+
+    const table = document.getElementById('studentTable');
+    table.innerHTML = '';
+
+    students.forEach(student => {
+        table.innerHTML += `
+            <tr>
+                <td>${student.id}</td>
+                <td>${student.name}</td>
+                <td>${student.course}</td>
+            </tr>
+        `;
+    });
+}
+
+document.getElementById('studentForm')
+.addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById('name').value;
+    const course = document.getElementById('course').value;
+
+    const response = await fetch('/add', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({name, course})
+    });
+
+    const result = await response.json();
+
+    if (response.ok) {
+        document.getElementById('message').textContent =
+            'Student added successfully!';
+        this.reset();
+        loadStudents();
+    } else {
+        document.getElementById('message').textContent =
+            result.error || 'Unable to add student';
+    }
+});
+
+loadStudents();
+</script>
+</body>
+</html>

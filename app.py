@@ -1,5 +1,5 @@
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, render_template
 
 app = Flask(__name__)
 
@@ -10,7 +10,7 @@ students = [
 
 @app.route("/")
 def home():
-    return "Student Management System is Running!"
+    return render_template("index.html")
 
 @app.route("/students")
 def get_students():
